@@ -1,28 +1,55 @@
-# Ingeniería de Software 3
+# Control de gastos — Ingeniería de Software 3
 
 [![CI](https://github.com/figueroamatias/ingsoft3/actions/workflows/ci.yml/badge.svg)](https://github.com/figueroamatias/ingsoft3/actions/workflows/ci.yml)
 
-Sistema web de control de gastos desarrollado para los trabajos prácticos de Ingeniería de Software 3 de la UCC.
+**In English:** a full-stack expense tracker (React, Node.js/Express, PostgreSQL) built for a Software Engineering course, focused on delivery and quality: automated tests with coverage gates, a CI/CD pipeline with QA and production environments, end-to-end tests with Playwright, infrastructure as code with Terraform and monitoring with Sentry.
+
+Sistema web de control de gastos desarrollado para los trabajos prácticos de Ingeniería de Software 3 de la Universidad Católica de Córdoba.
+
+**Aplicación en producción:** https://ingsoft3-frontend-prod.onrender.com (usa el plan gratuito de Render, así que la primera carga puede tardar alrededor de un minuto).
 
 ## Estado actual
 
-Los TP1 a TP5 están terminados. El TP6 tiene implementada su base versionada de Continuous Delivery y queda pendiente de conectar la infraestructura externa de QA y producción. La aplicación permite consultar y crear categorías, listar movimientos, registrar nuevos movimientos y visualizar un resumen financiero mediante el flujo React → Nginx → Express → PostgreSQL.
+Los TP1 a TP9 están terminados. La aplicación tiene entornos de QA y producción separados, cada uno con su propia base de datos, y se entrega con un pipeline que exige aprobación manual antes de llegar a producción.
+
+El detalle de cada decisión está en [`decisiones.md`](decisiones.md) y la evidencia de los primeros trabajos prácticos, en [`evidencias.md`](evidencias.md).
 
 ## Funcionalidad
 
 - Consulta y creación de categorías almacenadas en PostgreSQL.
 - Listado de movimientos con su categoría y tipo.
-- Registro de movimientos con validaciones de dominio.
+- Registro y eliminación de movimientos, con validaciones de dominio.
 - Resumen financiero de ingresos, gastos y saldo.
 - Healthcheck del backend y su conexión con PostgreSQL.
 
 ## Tecnologías
 
-- Node.js 22 y Express.
-- React y Vite.
-- Nginx.
-- PostgreSQL 16.
-- Docker y Docker Compose.
+| Área | Tecnología |
+|---|---|
+| Frontend | React, Vite y Nginx |
+| Backend | Node.js 22 y Express |
+| Base de datos | PostgreSQL |
+| Tests | Vitest, Testing Library y Playwright |
+| CI/CD | GitHub Actions, GitHub Container Registry y Render |
+| Infraestructura | Docker, Docker Compose y Terraform |
+| Observabilidad y seguridad | Sentry, Dependabot y CodeQL |
+
+## Pipeline de entrega
+
+```mermaid
+flowchart LR
+  A[Tests y cobertura] --> B[Imágenes en GHCR]
+  B --> C[Deploy a QA y smoke test]
+  C --> D[Tests de integración]
+  D --> E[Tests end-to-end]
+  E --> F{Aprobación manual}
+  F --> G[Deploy a producción y smoke test]
+```
+
+- **Tests unitarios:** 75, con un mínimo de cobertura del 95 % que bloquea el pipeline si no se cumple.
+- **Tests contra QA:** seis pruebas con Playwright, tres de integración HTTP y tres end-to-end.
+- **Misma imagen en ambos entornos:** QA y producción reciben la misma imagen, identificada por el SHA del commit.
+- **Infraestructura como código:** [`infra/`](infra/README.md) declara con Terraform un entorno `preprod` efímero sobre Docker local.
 
 ## Requisitos
 
